@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#00A19B">
+<title>Fair Share</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&family=Martian+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#EDF0EA; --tape:#FFFFFF; --ink:#1B2438; --muted:#5A6476; --line:#D3D9D0;
+  --usd:#2C6E54; --eur:#2A56A4; --owe:#B23A2E; --ink-on:#FFFFFF; --field:#F6F8F4; --teal:#00A19B; --teal-ink:#06201F;
+  --sans:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#11151D; --tape:#1B212E; --ink:#E9ECF1; --muted:#9BA4B3; --line:#2F3747;
+    --usd:#74C7A5; --eur:#8CADF0; --owe:#F08A7D; --ink-on:#11151D; --field:#232A39; --teal:#19B8B1; --teal-ink:#06201F;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11151D; --tape:#1B212E; --ink:#E9ECF1; --muted:#9BA4B3; --line:#2F3747;
+  --usd:#74C7A5; --eur:#8CADF0; --owe:#F08A7D; --ink-on:#11151D; --field:#232A39; --teal:#19B8B1; --teal-ink:#06201F;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.45 var(--sans);-webkit-text-size-adjust:100%}
+main{max-width:34rem;margin:0 auto;padding:1.25rem 1rem 7.5rem}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.usd{color:var(--usd)} .eur{color:var(--eur)} .owe{color:var(--owe)} .muted{color:var(--muted)}
+
+/* header */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:.75rem;margin-bottom:1.5rem}
+.head h1{font-size:1.75rem;line-height:1.1;font-weight:700;margin:0;letter-spacing:-.02em;overflow-wrap:anywhere}
+.linkbtn{background:none;border:0;padding:.25rem 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:.875rem;white-space:nowrap}
+.rate{font-size:.8125rem;color:var(--muted);margin-top:.35rem}
+
+/* settle up */
+.settle{margin-bottom:2rem}
+.settle h2,.sec h2{font-size:1rem;font-weight:600;margin:0}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--tape)}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:block;padding:.3rem .8rem;border-radius:999px;font-size:.875rem;font-weight:500}
+.seg input:checked+span{background:var(--ink);color:var(--ink-on)}
+.seg input:focus-visible+span{outline:2px solid var(--eur);outline-offset:2px}
+.pay{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;padding:.7rem 0;border-top:1px solid var(--line)}
+.pay:last-child{border-bottom:1px solid var(--line)}
+.pay .who{font-size:1.125rem;font-weight:500;overflow-wrap:anywhere}
+.pay .who small{font-weight:400;color:var(--muted);font-size:1rem}
+.pay .amt{font-size:1.25rem;font-weight:600;white-space:nowrap}
+.hint{color:var(--muted);margin:0;max-width:30rem}
+.hint strong{color:var(--ink);font-weight:600}
+
+/* travelers */
+.sec{margin-bottom:2rem}
+.person{display:grid;grid-template-columns:1fr auto;gap:.1rem .75rem;padding:.55rem 0;border-top:1px solid var(--line)}
+.person .name{font-weight:500;overflow-wrap:anywhere}
+.person .net{text-align:right;font-size:.875rem;white-space:nowrap}
+.person .paid{grid-column:1/-1;font-size:.8125rem;color:var(--muted)}
+.addrow{display:flex;gap:.5rem;margin-top:.75rem}
+.addrow input{flex:1;min-width:0}
+input[type=text],input[type=date]{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:.65rem .75rem;width:100%;min-height:2.75rem}
+.btn{border:1px solid var(--ink);background:transparent;border-radius:10px;padding:.65rem 1rem;font-weight:600;min-height:2.75rem}
+.btn.solid{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+.btn.danger{border-color:var(--owe);color:var(--owe)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* receipt tape */
+.tape{position:relative;background:var(--tape);padding:.5rem 1rem .75rem;margin:10px 0 18px;filter:drop-shadow(0 1px 0 var(--line))}
+.tape::before,.tape::after{content:"";position:absolute;left:0;right:0;height:8px;background-repeat:repeat-x;background-size:14px 8px}
+.tape::before{top:-8px;background-image:linear-gradient(45deg,var(--tape) 35%,transparent 36%),linear-gradient(-45deg,var(--tape) 35%,transparent 36%);background-position:0 100%}
+.tape::after{bottom:-8px;background-image:linear-gradient(135deg,var(--tape) 35%,transparent 36%),linear-gradient(-135deg,var(--tape) 35%,transparent 36%)}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:.7rem 0}
+.row:last-of-type{border-bottom:0}
+.row .top{display:flex;align-items:baseline;gap:.5rem}
+.row .desc{font-weight:500;overflow-wrap:anywhere}
+.row .dots{flex:1;min-width:1rem;border-bottom:2px dotted var(--line);transform:translateY(-.25em)}
+.row .amt{font-size:.9375rem;font-weight:600;white-space:nowrap}
+.row .sub{font-size:.8125rem;color:var(--muted);margin-top:.15rem;display:flex;justify-content:space-between;gap:.5rem}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:.25rem;padding-top:.6rem;font-weight:600}
+.empty{padding:1.25rem 0;color:var(--muted);text-align:center}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:.75rem 1rem;padding-bottom:calc(.75rem + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:34rem;margin:0 auto;display:grid;grid-template-columns:1.25fr 1fr;gap:.6rem}
+.bar .btn{white-space:nowrap;padding-left:.5rem;padding-right:.5rem}
+.notice{background:var(--tape);border-left:3px solid var(--owe);padding:.6rem .8rem;font-size:.875rem;margin-bottom:1.25rem}
+
+/* dialogs */
+dialog{border:0;padding:0;background:var(--tape);color:var(--ink);width:100%;max-width:34rem;max-height:92%;margin:auto auto 0;border-radius:18px 18px 0 0;overflow:auto}
+dialog::backdrop{background:rgba(10,14,22,.55)}
+@media (min-width:40rem){dialog{margin:auto;border-radius:18px}}
+.sheet{padding:1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 1rem;font-size:1.25rem;font-weight:700;letter-spacing:-.01em}
+.f{margin-bottom:1rem}
+.f>label,.f>.lab{display:block;font-size:.875rem;font-weight:500;margin-bottom:.35rem}
+.amtrow{display:flex;gap:.5rem;align-items:stretch}
+.amtrow .seg{align-self:center;flex:none}
+.amtrow .seg span{padding:.5rem 1rem;font-size:1.0625rem}
+.amtrow input{font-family:var(--mono);font-size:1.25rem;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;margin:0}
+.chips span{display:block;border:1px solid var(--line);border-radius:999px;padding:.45rem .85rem;font-size:.9375rem;background:var(--field)}
+.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--ink-on)}
+.chips input:focus-visible+span{outline:2px solid var(--eur);outline-offset:2px}
+.each{font-size:.8125rem;color:var(--muted);margin-top:.4rem}
+.scan{display:flex;gap:.75rem;align-items:flex-start;background:var(--field);border:1px dashed var(--line);border-radius:12px;padding:.6rem;margin-bottom:1rem}
+.scan img{width:72px;max-height:110px;object-fit:cover;border-radius:6px;cursor:zoom-in;flex:none}
+.scan.big{display:block}
+.scan.big img{width:100%;max-height:none;cursor:zoom-out;margin-bottom:.5rem}
+.scan p{margin:0;font-size:.875rem}
+.scan .linkbtn{color:var(--ink);margin-top:.2rem}
+.actions{display:flex;gap:.6rem;margin-top:1.25rem}
+.actions .btn{flex:1}
+.actions .btn.danger{flex:0 0 auto}
+.check{display:flex;gap:.5rem;align-items:flex-start;font-size:.875rem;margin-top:.5rem}
+.check input{margin-top:.2rem}
+.plist{list-style:none;margin:0 0 .5rem;padding:0}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--ink-on);padding:.6rem 1rem;border-radius:10px;font-size:.875rem;max-width:calc(100% - 2rem);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:1.25rem;font-size:.8125rem;color:var(--muted)}
+.brand b{font-family:"Bebas Neue",var(--sans);font-weight:400;font-size:1.375rem;letter-spacing:.04em;color:var(--ink)}
+.brand b i{font-style:normal;color:var(--teal)}
+.brand a{color:inherit}
+.home h1{font-size:2rem;line-height:1.1;margin:0 0 .5rem;letter-spacing:-.02em}
+.home p{color:var(--muted);margin:0 0 1.5rem;max-width:30rem}
+.card{background:var(--tape);padding:1rem;border-radius:14px;margin-bottom:1rem}
+.card h2{font-size:1.0625rem;margin:0 0 .75rem}
+.recent{list-style:none;margin:0;padding:0}
+.recent li{border-top:1px solid var(--line)}
+.recent a{display:block;padding:.7rem 0;color:var(--ink);font-weight:500;text-decoration:none}
+.headbtns{display:flex;flex-direction:column;align-items:flex-end;gap:.1rem}
+</style>
+</head>
+<body>
+
+<main id="home" class="home" hidden>
+  <div class="brand"><b>FAIR <i>SHARE</i></b><a href="https://www.ctrlaltelite.io">CTRL ALT Elite</a></div>
+  <div id="homeNew">
+    <h1>Split the trip, not the friendship.</h1>
+    <p>Snap each receipt in euros or dollars. Everyone on the trip sees who owes whom, live.</p>
+    <form class="card" id="createForm" autocomplete="off">
+      <h2>Start a trip</h2>
+      <div class="f"><label for="cName">Trip name</label><input type="text" id="cName" maxlength="60" placeholder="Amalfi Coast, September"></div>
+      <div class="f"><label for="cPin">Pick a PIN for your group, 4 to 8 digits</label><input type="text" id="cPin" inputmode="numeric" maxlength="8" class="mono" placeholder="4 to 8 digits"></div>
+      <button class="btn solid" type="submit" style="width:100%">Create trip</button>
+    </form>
+    <div class="card" id="recentCard" hidden><h2>Your trips on this phone</h2><ul class="recent" id="recent"></ul></div>
+  </div>
+  <form class="card" id="joinForm" autocomplete="off" hidden>
+    <h2 id="joinTitle">Join this trip</h2>
+    <div class="f"><label for="jPin">Enter the PIN your group shared with you</label><input type="text" id="jPin" inputmode="numeric" maxlength="8" class="mono"></div>
+    <button class="btn solid" type="submit" style="width:100%">Join trip</button>
+  </form>
+</main>
+<main id="app" hidden>
+  <div class="brand"><b>FAIR <i>SHARE</i></b><a href="/">All trips</a></div>
+  <div id="notice" class="notice" hidden></div>
+  <header class="head">
+    <div>
+      <h1 id="tripName">Our trip</h1>
+      <div class="rate mono" id="rateLine"></div>
+    </div>
+    <div class="headbtns"><button class="linkbtn" id="inviteBtn" type="button">Invite companions</button><button class="linkbtn" id="tripBtn" type="button">Trip settings</button></div>
+  </header>
+
+  <section class="settle" aria-labelledby="settleH">
+    <div class="sechead">
+      <h2 id="settleH">To settle up</h2>
+      <div class="seg" role="radiogroup" aria-label="Settle in">
+        <label><input type="radio" name="settle" value="USD"><span>$ USD</span></label>
+        <label><input type="radio" name="settle" value="EUR"><span>€ EUR</span></label>
+      </div>
+    </div>
+    <div id="settleBody"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="peopleH">
+    <div class="sechead"><h2 id="peopleH">Travelers</h2></div>
+    <div id="peopleBody"></div>
+    <form class="addrow" id="addPerson" autocomplete="off">
+      <input type="text" id="personName" placeholder="Add a traveler" aria-label="Traveler name" maxlength="40">
+      <button class="btn" type="submit">Add</button>
+    </form>
+  </section>
+
+  <section class="sec" aria-labelledby="tapeH">
+    <div class="sechead"><h2 id="tapeH">Receipts</h2><span class="muted" id="count" style="font-size:.875rem"></span></div>
+    <div class="tape" id="tape"></div>
+  </section>
+</main>
+
+<nav class="bar" id="bar" hidden aria-label="Add a receipt">
+  <div class="in">
+    <button class="btn solid" id="scanBtn" type="button">Scan a receipt</button>
+    <button class="btn" id="handBtn" type="button">Add by hand</button>
+  </div>
+</nav>
+<input type="file" id="file" accept="image/*" hidden>
+
+<dialog id="expDlg" aria-labelledby="expTitle">
+  <form class="sheet" id="expForm" autocomplete="off">
+    <h2 id="expTitle">New receipt</h2>
+    <div class="scan" id="scanBox" hidden>
+      <img id="scanImg" alt="Receipt photo" hidden>
+      <div>
+        <p id="scanMsg"></p>
+        <button class="linkbtn" type="button" id="scanAgain" hidden></button>
+      </div>
+    </div>
+    <div class="f">
+      <label for="fDesc">What was it</label>
+      <input type="text" id="fDesc" placeholder="Dinner in Trastevere" maxlength="80">
+    </div>
+    <div class="f">
+      <label for="fAmt">Total paid</label>
+      <div class="amtrow">
+        <input type="text" id="fAmt" inputmode="decimal" placeholder="0.00">
+        <div class="seg" role="radiogroup" aria-label="Currency">
+          <label><input type="radio" name="cur" value="EUR"><span>€</span></label>
+          <label><input type="radio" name="cur" value="USD"><span>$</span></label>
+        </div>
+      </div>
+      <div class="each mono" id="convLine"></div>
+    </div>
+    <div class="f">
+      <label for="fDate">Date</label>
+      <input type="date" id="fDate">
+    </div>
+    <div class="f">
+      <div class="lab" id="paidLab">Paid by</div>
+      <div class="chips" id="fPaid" role="radiogroup" aria-labelledby="paidLab"></div>
+    </div>
+    <div class="f">
+      <div class="lab" id="splitLab">Split between</div>
+      <div class="chips" id="fSplit" role="group" aria-labelledby="splitLab"></div>
+      <div class="each mono" id="eachLine"></div>
+    </div>
+    <div class="f" id="rateF">
+      <label for="fRate">Rate for this receipt, dollars per euro</label>
+      <input type="text" id="fRate" inputmode="decimal" class="mono">
+    </div>
+    <div class="actions">
+      <button class="btn danger" type="button" id="delBtn" hidden>Delete</button>
+      <button class="btn" type="button" id="cancelBtn">Cancel</button>
+      <button class="btn solid" type="submit" id="saveBtn">Save receipt</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tripDlg" aria-labelledby="tripTitle">
+  <form class="sheet" id="tripForm" autocomplete="off">
+    <h2 id="tripTitle">Trip settings</h2>
+    <div class="f">
+      <label for="tName">Trip name</label>
+      <input type="text" id="tName" maxlength="60">
+    </div>
+    <div class="f">
+      <label for="tRate">Exchange rate, dollars per euro</label>
+      <input type="text" id="tRate" inputmode="decimal" class="mono">
+      <label class="check"><input type="checkbox" id="tApply"> <span>Also use this rate for receipts already entered</span></label>
+      <div class="each">New receipts lock in the rate at the time you add them. Check your card statement for the rate you were really charged.</div>
+    </div>
+    <div class="f">
+      <div class="lab">Travelers</div>
+      <ul class="plist" id="tPeople"></ul>
+      <div class="each">A traveler with receipts can't be removed until those receipts are edited or deleted.</div>
+    </div>
+    <div class="f"><button class="linkbtn" type="button" id="csvBtn" style="color:var(--ink)">Download all receipts as a spreadsheet (CSV)</button></div>
+    <div class="actions">
+      <button class="btn" type="button" id="tCancel">Cancel</button>
+      <button class="btn solid" type="submit">Save settings</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const DEFAULT_TRIP = {name:"Our trip", people:[], rate:1.15, settle:"USD"};
+
+const S = {trip:{...DEFAULT_TRIP}, expenses:[], images:{}, canScan:false, readOnly:false};
+let F = null; // open receipt form state
+
+/* ---------- money ---------- */
+const fmtr = {USD:new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}), EUR:new Intl.NumberFormat("en-US",{style:"currency",currency:"EUR"})};
+const money = (n,cur) => fmtr[cur].format(n);
+const cls = cur => cur === "EUR" ? "eur" : "usd";
+const conv = (amt,from,to,rate) => from === to ? amt : (from === "EUR" ? amt*rate : amt/rate);
+function parseNum(v){
+  let s = String(v||"").trim().replace(/[^\d.,-]/g,"");
+  if(!s) return NaN;
+  const c = s.lastIndexOf(","), d = s.lastIndexOf(".");
+  if(c > d) s = s.replace(/\./g,"").replace(",","."); else s = s.replace(/,/g,"");
+  return Number(s);
+}
+const otherCur = c => c === "USD" ? "EUR" : "USD";
+
+function compute(){
+  const C = S.trip.settle, net = {}, paid = {};
+  S.trip.people.forEach(p => {net[p.id]=0; paid[p.id]=0;});
+  let total = 0;
+  for(const e of S.expenses){
+    const parts = (e.split||[]).filter(id => id in net);
+    if(!parts.length || !(e.paidBy in net)) continue;
+    const cents = Math.round(conv(e.amount, e.cur, C, e.rate || S.trip.rate) * 100);
+    total += cents; paid[e.paidBy] += cents; net[e.paidBy] += cents;
+    const base = Math.floor(cents/parts.length), rem = cents - base*parts.length;
+    parts.forEach((id,i) => {net[id] -= base + (i < rem ? 1 : 0);});
+  }
+  const debt = [], cred = [];
+  for(const id in net){ if(net[id] < 0) debt.push({id, v:-net[id]}); else if(net[id] > 0) cred.push({id, v:net[id]}); }
+  debt.sort((a,b)=>b.v-a.v); cred.sort((a,b)=>b.v-a.v);
+  const pays = []; let i=0, j=0;
+  while(i < debt.length && j < cred.length){
+    const x = Math.min(debt[i].v, cred[j].v);
+    if(x > 0) pays.push({from:debt[i].id, to:cred[j].id, cents:x});
+    debt[i].v -= x; cred[j].v -= x;
+    if(!debt[i].v) i++; if(!cred[j].v) j++;
+  }
+  return {net, paid, pays, total};
+}
+
+/* ---------- server ---------- */
+const TRIP_ID = (location.pathname.match(/^\/t\/([A-Za-z0-9]{4,24})/) || [])[1] || null;
+const KNOWN_KEY = "fairshare.trips";
+function known(){ try{ return JSON.parse(localStorage.getItem(KNOWN_KEY) || "{}"); }catch(_){ return {}; } }
+function remember(id, token, name){ const k = known(); k[id] = {token, name: name || (k[id] && k[id].name) || "Trip", at: Date.now()}; try{ localStorage.setItem(KNOWN_KEY, JSON.stringify(k)); }catch(_){} }
+function forget(id){ const k = known(); delete k[id]; try{ localStorage.setItem(KNOWN_KEY, JSON.stringify(k)); }catch(_){} }
+let TOKEN = TRIP_ID && known()[TRIP_ID] ? known()[TRIP_ID].token : null;
+let version = null;
+
+async function api(method, url, body){
+  const r = await fetch(url, {method, headers:{"content-type":"application/json", ...(TOKEN ? {"x-trip-token":TOKEN} : {})}, body: body ? JSON.stringify(body) : undefined});
+  let data = null; try{ data = await r.json(); }catch(_){}
+  if(!r.ok){ const e = new Error((data && data.error) || "http_" + r.status); e.code = (data && data.error) || "http"; e.status = r.status; throw e; }
+  return data;
+}
+const base = () => "/api/trips/" + TRIP_ID;
+const ERR = {exists:"That name is already on the trip.", has_receipts:"That traveler has receipts, so they can't be removed yet.", invalid_expense:"Something in that receipt doesn't add up. Check the amount, who paid and who shares it.", rate_range:"Enter the rate as dollars per euro, for example 1.15.", too_many:"This trip has hit its limit.", slow_down:"Too many requests. Give it a minute."};
+function fail(e){
+  if(e && e.status === 401){ forget(TRIP_ID); location.reload(); return; }
+  toast(ERR[e && e.code] || "That didn't save. Check your connection and try again.");
+}
+let syncing = false;
+async function sync(force){
+  if(!TRIP_ID || !TOKEN || syncing) return;
+  syncing = true;
+  try{
+    const d = await api("GET", base() + (version != null && !force ? "?v=" + version : ""));
+    if(d && !d.unchanged){
+      S.trip = d.trip; S.expenses = d.expenses; S.canScan = !!d.scanning; version = d.trip.version;
+      remember(TRIP_ID, TOKEN, d.trip.name);
+      renderAll();
+    }
+  }catch(e){ if(e.status === 401 || e.status === 404){ forget(TRIP_ID); location.href = e.status === 404 ? "/" : location.href; } }
+  finally{ syncing = false; }
+}
+async function saveTrip(patch){
+  try{ await api("PUT", base(), patch); await sync(true); return true; }catch(e){ fail(e); return false; }
+}
+async function saveExpense(e, img){
+  try{ await api("PUT", base() + "/expenses/" + e.id, {expense:e, image:img || undefined}); await sync(true); return true; }catch(err){ fail(err); return false; }
+}
+async function removeExpense(id){
+  try{ await api("DELETE", base() + "/expenses/" + id); await sync(true); return true; }catch(err){ fail(err); return false; }
+}
+async function loadImage(id){
+  try{ return (await api("GET", base() + "/images/" + id)).data; }catch(_){ return null; }
+}
+const ready = Promise.resolve();
+
+/* ---------- render ---------- */
+const nameOf = id => (S.trip.people.find(p => p.id === id) || {}).name || "Someone";
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("on"), 3200); }
+
+function renderAll(){
+  const T = S.trip, C = T.settle, r = compute();
+  document.title = T.name + " | Fair Share";
+  $("#tripName").textContent = T.name;
+  $("#rateLine").textContent = "€1 = $" + Number(T.rate).toFixed(4).replace(/0{1,2}$/,"");
+  document.querySelectorAll('input[name="settle"]').forEach(i => i.checked = i.value === C);
+  const n = $("#notice");
+  n.hidden = !S.readOnly;
+  if(S.readOnly) n.textContent = "You can see this trip but not change it. Ask the person who shared it to give you \"Can interact\" access.";
+
+  // settle up
+  const sb = $("#settleBody");
+  if(T.people.length < 2){
+    sb.innerHTML = '<p class="hint"><strong>Start with who is traveling.</strong> Add at least two people below, then scan or type in receipts as you go.</p>';
+  } else if(!S.expenses.length){
+    sb.innerHTML = '<p class="hint"><strong>No receipts yet.</strong> Scan one and Fair Share reads the total and whether it was euros or dollars. You pick who paid and who shares it.</p>';
+  } else if(!r.pays.length){
+    sb.innerHTML = '<p class="hint"><strong>Everyone is even.</strong> Nobody owes anything right now.</p>';
+  } else {
+    sb.innerHTML = r.pays.map(p =>
+      '<div class="pay"><div class="who">'+esc(nameOf(p.from))+' <small>pays</small> '+esc(nameOf(p.to))+'</div><div class="amt mono '+cls(C)+'">'+money(p.cents/100,C)+'</div></div>'
+    ).join("");
+  }
+
+  // travelers
+  $("#peopleBody").innerHTML = T.people.map(p => {
+    const v = r.net[p.id] || 0;
+    const net = v > 0 ? '<span class="'+cls(C)+'">is owed '+money(v/100,C)+'</span>' : v < 0 ? '<span class="owe">owes '+money(-v/100,C)+'</span>' : '<span class="muted">even</span>';
+    return '<div class="person"><div class="name">'+esc(p.name)+'</div><div class="net mono">'+net+'</div><div class="paid">Paid '+money((r.paid[p.id]||0)/100,C)+' so far</div></div>';
+  }).join("");
+
+  // tape
+  const list = S.expenses.slice().sort((a,b) => (b.date||"").localeCompare(a.date||"") || (b.createdAt||0)-(a.createdAt||0));
+  $("#count").textContent = list.length ? list.length + (list.length === 1 ? " receipt" : " receipts") : "";
+  const tape = $("#tape");
+  if(!list.length){ tape.innerHTML = '<div class="empty">Receipts show up here as you add them.</div>'; }
+  else {
+    tape.innerHTML = list.map(e => {
+      const k = (e.split||[]).length, all = k === T.people.length;
+      const alt = e.cur !== C ? " (" + money(conv(e.amount,e.cur,C,e.rate||T.rate),C) + ")" : "";
+      const d = e.date ? new Date(e.date+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}) : "";
+      return '<button class="row" type="button" data-id="'+esc(e.id)+'"><div class="top"><span class="desc">'+esc(e.desc||"Receipt")+'</span><span class="dots"></span><span class="amt mono '+cls(e.cur)+'">'+money(e.amount,e.cur)+'</span></div>'
+        +'<div class="sub"><span>'+esc(nameOf(e.paidBy))+' paid, split '+(all ? "between everyone" : k+" ways")+(e.hasImg ? ", photo attached" : "")+'</span><span class="mono">'+esc(d)+esc(alt)+'</span></div></button>';
+    }).join("") + '<div class="total"><span>Trip total</span><span class="mono '+cls(C)+'">'+money(r.total/100,C)+'</span></div>';
+  }
+  const lock = S.readOnly;
+  ["#scanBtn","#handBtn","#tripBtn"].forEach(s => $(s).disabled = lock);
+  $("#addPerson").hidden = lock;
+}
+
+/* ---------- travelers ---------- */
+$("#addPerson").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const inp = $("#personName"), name = inp.value.trim();
+  if(!name) return;
+  try{ await api("POST", base() + "/people", {name}); inp.value = ""; await sync(true); }catch(e){ fail(e); }
+});
+document.querySelectorAll('input[name="settle"]').forEach(i => i.addEventListener("change", () => { S.trip.settle = i.value; renderAll(); saveTrip({settle:i.value}); }));
+
+/* ---------- receipt form ---------- */
+const dlg = $("#expDlg");
+function chipHtml(type, name, p, checked){
+  return '<label><input type="'+type+'" name="'+name+'" value="'+esc(p.id)+'"'+(checked?" checked":"")+'><span>'+esc(p.name)+'</span></label>';
+}
+function openExpense(e){
+  if(S.trip.people.length < 2){ toast("Add at least two travelers first."); $("#personName").focus(); return false; }
+  const isNew = !e;
+  F = {id: isNew ? uid() : e.id, isNew, img:null, file:null, ctl:null, orig:e||null};
+  $("#expTitle").textContent = isNew ? "New receipt" : "Edit receipt";
+  $("#saveBtn").textContent = isNew ? "Save receipt" : "Save changes";
+  $("#delBtn").hidden = isNew;
+  ["#fDesc","#fAmt","#fDate","#fRate"].forEach(s => delete $(s).dataset.dirty);
+  $("#fDesc").value = e ? e.desc || "" : "";
+  $("#fAmt").value = e ? String(e.amount) : "";
+  $("#fDate").value = e ? e.date || "" : new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  $("#fRate").value = String(e && e.rate ? e.rate : S.trip.rate);
+  const cur = e ? e.cur : (S.lastCur || "EUR");
+  document.querySelectorAll('input[name="cur"]').forEach(i => {i.checked = i.value === cur; delete i.dataset.dirty;});
+  const P = S.trip.people;
+  $("#fPaid").innerHTML = P.map(p => chipHtml("radio","paid",p, e ? e.paidBy === p.id : false)).join("");
+  $("#fSplit").innerHTML = P.map(p => chipHtml("checkbox","split",p, e ? (e.split||[]).includes(p.id) : true)).join("");
+  const box = $("#scanBox"), img = $("#scanImg");
+  box.hidden = true; box.classList.remove("big"); img.hidden = true; img.removeAttribute("src");
+  $("#scanAgain").hidden = true; $("#scanMsg").textContent = "";
+  if(e && e.hasImg){
+    const id = e.id;
+    loadImage(id).then(d => { if(d && F && F.id === id){ img.src = d; img.hidden = false; box.hidden = false; $("#scanMsg").textContent = "Tap the photo to see it full size."; } });
+  }
+  updateLines();
+  dlg.showModal();
+  return true;
+}
+function curNow(){ const c = document.querySelector('input[name="cur"]:checked'); return c ? c.value : "EUR"; }
+function updateLines(){
+  const amt = parseNum($("#fAmt").value), cur = curNow(), C = S.trip.settle;
+  const rate = parseNum($("#fRate").value) || S.trip.rate;
+  const k = document.querySelectorAll('input[name="split"]:checked').length;
+  // The rate only matters when a second currency is in play, but keep it visible for euros and dollars alike so it can be fixed later.
+  $("#rateF").hidden = cur === C && !(F && F.orig);
+  const ok = amt > 0;
+  $("#convLine").textContent = ok && cur !== C ? "About " + money(conv(amt,cur,C,rate),C) + " at " + rate : "";
+  $("#eachLine").textContent = ok && k ? money(amt/k,cur) + " each" + (cur !== C ? ", about " + money(conv(amt/k,cur,C,rate),C) : "") : (k ? "" : "Pick at least one person.");
+}
+$("#expForm").addEventListener("input", ev => { if(ev.target.id) ev.target.dataset.dirty = "1"; if(ev.target.name === "cur") document.querySelectorAll('input[name="cur"]').forEach(i => i.dataset.dirty = "1"); updateLines(); });
+$("#expForm").addEventListener("change", updateLines);
+function closeExpense(){ F = null; if(dlg.open) dlg.close(); }
+dlg.addEventListener("close", () => { F = null; });
+$("#cancelBtn").addEventListener("click", closeExpense);
+$("#scanImg").addEventListener("click", () => $("#scanBox").classList.toggle("big"));
+
+$("#expForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if(!F) return;
+  const amount = parseNum($("#fAmt").value);
+  const paid = document.querySelector('input[name="paid"]:checked');
+  const split = Array.from(document.querySelectorAll('input[name="split"]:checked')).map(i => i.value);
+  if(!(amount > 0)){ toast("Enter the total that was paid."); $("#fAmt").focus(); return; }
+  if(!paid){ toast("Pick who paid."); return; }
+  if(!split.length){ toast("Pick who shares this receipt."); return; }
+  const rate = parseNum($("#fRate").value);
+  const cur = curNow();
+  const e = {
+    id:F.id, desc:$("#fDesc").value.trim() || "Receipt", amount:Math.round(amount*100)/100, cur,
+    date:$("#fDate").value || "", paidBy:paid.value, split,
+    rate: rate > 0 ? rate : S.trip.rate,
+    hasImg: !!(F.img || (F.orig && F.orig.hasImg)),
+    createdAt: F.orig ? F.orig.createdAt || Date.now() : Date.now()
+  };
+  S.lastCur = cur;
+  const btn = $("#saveBtn"); btn.disabled = true;
+  const ok = await saveExpense(e, F.img);
+  btn.disabled = false;
+  if(ok){ const wasNew = F && F.isNew; closeExpense(); toast(wasNew ? "Receipt saved." : "Changes saved."); }
+});
+$("#delBtn").addEventListener("click", async () => {
+  if(!F || !confirm("Delete this receipt? Balances will update for everyone.")) return;
+  const ok = await removeExpense(F.id);
+  if(ok){ closeExpense(); toast("Receipt deleted."); }
+});
+$("#tape").addEventListener("click", ev => {
+  const b = ev.target.closest(".row"); if(!b || S.readOnly) return;
+  const e = S.expenses.find(x => x.id === b.dataset.id); if(e) openExpense(e);
+});
+$("#handBtn").addEventListener("click", () => openExpense(null));
+
+/* ---------- scanning ---------- */
+$("#scanBtn").addEventListener("click", () => {
+  if(S.trip.people.length < 2){ toast("Add at least two travelers first."); $("#personName").focus(); return; }
+  const f = $("#file"); f.value = ""; f.click();
+});
+$("#file").addEventListener("change", async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  if(!openExpense(null)) return;
+  const mine = F;
+  mine.file = file;
+  $("#scanBox").hidden = false;
+  makeThumb(file).then(d => { if(d && F === mine){ mine.img = d; const i = $("#scanImg"); i.src = d; i.hidden = false; } });
+  if(S.canScan) readReceipt("quick");
+  else $("#scanMsg").textContent = "Reading receipts isn't available here. Type in the total from the photo.";
+});
+
+async function readReceipt(tier){
+  const mine = F; if(!mine || !mine.file) return;
+  const run = mine.run = (mine.run || 0) + 1;
+  const msg = $("#scanMsg"), again = $("#scanAgain");
+  again.hidden = true;
+  msg.textContent = tier === "quick" ? "Reading the receipt. You can pick who paid while you wait." : "Taking a closer look. This can take up to a minute.";
+  try{
+    const image = await scaled(mine.file, 1600, .82);
+    if(!image) throw Object.assign(new Error("bad"), {code:"bad_image"});
+    const o = await api("POST", base() + "/scan", {image, careful: tier !== "quick"});
+    if(F !== mine || run !== mine.run) return;
+    const set = (sel,val) => { const el = $(sel); if(val != null && val !== "" && !el.dataset.dirty) el.value = val; };
+    set("#fDesc", o.merchant);
+    set("#fAmt", o.total > 0 ? o.total.toFixed(2) : null);
+    set("#fDate", o.date);
+    const radios = document.querySelectorAll('input[name="cur"]');
+    if(o.currency && !radios[0].dataset.dirty) radios.forEach(i => i.checked = i.value === o.currency);
+    updateLines();
+    msg.textContent = o.total > 0 ? "Filled in from the photo" + (o.currency ? "" : ", but the currency wasn't clear") + ". Check the total before you save." : "The total wasn't readable. Type it in from the photo.";
+    if(tier === "quick"){ again.textContent = "Doesn't look right? Read it again more carefully"; again.hidden = false; again.onclick = () => readReceipt("default"); }
+  }catch(e){
+    if(F !== mine || run !== mine.run) return;
+    const code = e && e.code;
+    if(code === "scanning_off"){ S.canScan = false; msg.textContent = "Receipt reading is turned off. Type in the total from the photo."; }
+    else if(code === "bad_image") msg.textContent = "That photo couldn't be opened. Try another, or type in the total.";
+    else if(code === "slow_down") msg.textContent = "Too many scans right now. Type it in, or try again in a few minutes.";
+    else { msg.textContent = "That one couldn't be read. Type in the total, or try again."; again.textContent = "Try again"; again.hidden = false; again.onclick = () => readReceipt("default"); }
+  }
+}
+async function scaled(file, max, q){
+  try{
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, max/Math.max(bmp.width,bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1,Math.round(bmp.width*s)); c.height = Math.max(1,Math.round(bmp.height*s));
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",q);
+  }catch(_){ return null; }
+}
+async function makeThumb(file){
+  try{
+    const bmp = await createImageBitmap(file);
+    let max = 1000, q = .6, out = null;
+    for(let i=0;i<4;i++){
+      const s = Math.min(1, max/Math.max(bmp.width,bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1,Math.round(bmp.width*s)); c.height = Math.max(1,Math.round(bmp.height*s));
+      c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+      out = c.toDataURL("image/jpeg",q);
+      if(out.length < 220000) return out;
+      max *= .75; q -= .08;
+    }
+    return null;
+  }catch(_){ return null; }
+}
+
+/* ---------- trip settings ---------- */
+const tdlg = $("#tripDlg");
+let draftPeople = [];
+function renderTripPeople(){
+  const used = new Set(); S.expenses.forEach(e => {used.add(e.paidBy); (e.split||[]).forEach(i => used.add(i));});
+  $("#tPeople").innerHTML = draftPeople.length ? draftPeople.map(p =>
+    '<li><span>'+esc(p.name)+'</span>'+(used.has(p.id) ? '<span class="muted" style="font-size:.8125rem">has receipts</span>' : '<button class="linkbtn" type="button" data-rm="'+esc(p.id)+'">Remove</button>')+'</li>'
+  ).join("") : '<li class="muted">Nobody yet. Add travelers from the main screen.</li>';
+}
+$("#tripBtn").addEventListener("click", () => {
+  $("#tName").value = S.trip.name; $("#tRate").value = String(S.trip.rate); $("#tApply").checked = false;
+  draftPeople = S.trip.people.slice(); renderTripPeople(); tdlg.showModal();
+});
+$("#tPeople").addEventListener("click", async ev => {
+  const id = ev.target.dataset && ev.target.dataset.rm; if(!id) return;
+  try{ await api("DELETE", base() + "/people/" + id); await sync(true); draftPeople = S.trip.people.slice(); renderTripPeople(); }catch(e){ fail(e); }
+});
+$("#tCancel").addEventListener("click", () => tdlg.close());
+$("#tripForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const rate = parseNum($("#tRate").value);
+  if(!(rate > 0.2 && rate < 5)){ toast(ERR.rate_range); $("#tRate").focus(); return; }
+  const patch = {name:$("#tName").value.trim() || "Our trip", rate, applyToAll:$("#tApply").checked};
+  tdlg.close();
+  if(await saveTrip(patch)) toast("Settings saved.");
+});
+$("#csvBtn").addEventListener("click", () => {
+  const C = S.trip.settle, q = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const rows = [["Date","Description","Amount","Currency","Rate (USD per EUR)","Amount in " + C,"Paid by","Split between"]];
+  S.expenses.slice().sort((a,b) => (a.date||"").localeCompare(b.date||"")).forEach(e => rows.push([e.date, e.desc, e.amount.toFixed(2), e.cur, e.rate, conv(e.amount,e.cur,C,e.rate||S.trip.rate).toFixed(2), nameOf(e.paidBy), (e.split||[]).map(nameOf).join("; ")]));
+  const r = compute(); rows.push([]); rows.push(["To settle up"]);
+  r.pays.forEach(p => rows.push([nameOf(p.from) + " pays " + nameOf(p.to), "", (p.cents/100).toFixed(2), C]));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], {type:"text/csv"}));
+  a.download = (S.trip.name || "trip").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") + "-receipts.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$("#inviteBtn").addEventListener("click", async () => {
+  const url = location.origin + "/t/" + TRIP_ID, text = "Join \"" + S.trip.name + "\" on Fair Share to add your receipts. I'll send you the PIN separately.";
+  try{ if(navigator.share){ await navigator.share({title:"Fair Share", text, url}); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+  try{ await navigator.clipboard.writeText(url); toast("Link copied. Send the PIN separately."); }catch(_){ prompt("Copy this link and send it with the PIN:", url); }
+});
+
+/* ---------- start ---------- */
+function showHome(joining){
+  $("#home").hidden = false;
+  $("#homeNew").hidden = !!joining; $("#joinForm").hidden = !joining;
+  if(joining){ $("#jPin").focus(); return; }
+  const k = known(), ids = Object.keys(k).sort((a,b) => (k[b].at||0) - (k[a].at||0));
+  $("#recentCard").hidden = !ids.length;
+  $("#recent").innerHTML = ids.map(id => '<li><a href="/t/'+esc(id)+'">'+esc(k[id].name)+'</a></li>').join("");
+}
+$("#createForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const pin = $("#cPin").value.trim();
+  if(!/^\d{4,8}$/.test(pin)){ toast("The PIN needs 4 to 8 digits."); $("#cPin").focus(); return; }
+  try{ const name = $("#cName").value.trim() || "Our trip"; const d = await api("POST", "/api/trips", {name, pin}); remember(d.id, d.token, name); location.href = "/t/" + d.id; }
+  catch(e){ toast(ERR[e.code] || "Couldn't create the trip. Try again."); }
+});
+$("#joinForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  try{ const d = await api("POST", base() + "/join", {pin:$("#jPin").value.trim()}); remember(TRIP_ID, d.token, d.name); location.reload(); }
+  catch(e){ toast(e.code === "slow_down" ? ERR.slow_down : "That PIN doesn't match this trip."); }
+});
+if(TRIP_ID && TOKEN){
+  $("#app").hidden = false; $("#bar").hidden = false;
+  renderAll(); sync(true);
+  setInterval(() => { if(!document.hidden && !dlg.open && !tdlg.open) sync(); }, 4000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) sync(); });
+} else showHome(!!TRIP_ID);
+})();
+</script>
+</body>
+</html>
