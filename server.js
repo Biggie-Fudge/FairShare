@@ -6,6 +6,12 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
+const DEPLOYED = Boolean(process.env.DATABASE_URL || process.env.RENDER || process.env.NODE_ENV === "production");
+if (DEPLOYED && String(process.env.SESSION_SECRET || "").length < 32) {
+  // Trip tokens are signed with this. The fallback below is public, so a deployed server must never use it.
+  console.error("Refusing to start: SESSION_SECRET must be set to 32 or more characters on a deployed server.");
+  process.exit(1);
+}
 const SECRET = process.env.SESSION_SECRET || "dev-only-secret-change-me";
 const API_KEY = process.env.ANTHROPIC_API_KEY || "";
 const API_BASE = (process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "");
